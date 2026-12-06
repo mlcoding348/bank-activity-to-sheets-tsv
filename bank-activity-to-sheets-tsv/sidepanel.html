@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BankToExcel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="panel-shell">
+      <header class="panel-header">
+        <div class="header-top-row">
+          <h1 class="panel-title">BankToExcel</h1>
+          <button id="clear-btn" class="btn-secondary" type="button" disabled>
+            Clear
+          </button>
+        </div>
+
+        <div class="bank-toggle-bar" role="group" aria-label="Bank format">
+          <button
+            class="bank-btn"
+            type="button"
+            data-bank="auto"
+            aria-pressed="true"
+          >
+            Auto
+          </button>
+          <button
+            class="bank-btn"
+            type="button"
+            data-bank="td"
+            aria-pressed="false"
+          >
+            TD
+          </button>
+          <button
+            class="bank-btn"
+            type="button"
+            data-bank="rbc"
+            aria-pressed="false"
+          >
+            RBC
+          </button>
+          <button
+            class="bank-btn"
+            type="button"
+            data-bank="wealthsimple"
+            aria-pressed="false"
+          >
+            Wealthsimple
+          </button>
+          <button
+            class="bank-btn"
+            type="button"
+            data-bank="wise"
+            aria-pressed="false"
+          >
+            Wise
+          </button>
+        </div>
+      </header>
+
+      <main class="panel-body">
+        <section class="field-section">
+          <div class="section-row">
+            <label for="input-text" class="field-label">Raw activity text</label>
+            <span id="source-badge" class="source-tag" data-state="idle">
+              Waiting for paste
+            </span>
+          </div>
+          <textarea
+            id="input-text"
+            class="code-textarea input-area"
+            placeholder="Paste copied transaction activity from TD, RBC, Wealthsimple, or Wise..."
+            spellcheck="false"
+            autofocus
+          ></textarea>
+          <div class="toolbar-row">
+            <button id="format-btn" class="btn-secondary btn-compact" type="button">
+              Format
+            </button>
+            <span id="summary-meta" class="meta-text">0 rows</span>
+          </div>
+        </section>
+
+        <div
+          id="warning-banner"
+          class="warning-banner"
+          role="alert"
+          aria-live="polite"
+          hidden
+        >
+          <svg
+            class="warning-icon"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <div class="warning-content">
+            <p id="warning-text" class="warning-text"></p>
+            <ul id="warning-details" class="warning-details" hidden></ul>
+          </div>
+        </div>
+
+        <section class="field-section output-section">
+          <div class="sheets-header-bar">
+            <div class="section-row">
+              <label for="output-tsv" class="field-label">Google Sheets Paste Result</label>
+              <span id="columns-hint" class="meta-text">DESC (raw order) · 3–4 cols</span>
+            </div>
+            <div class="sheets-header-controls">
+              <div class="sort-toggle" role="group" aria-label="Sort order">
+                <button
+                  id="sort-desc-btn"
+                  class="sort-btn"
+                  type="button"
+                  data-sort="desc"
+                  aria-pressed="true"
+                  title="Preserve raw pasted order"
+                >
+                  DESC
+                </button>
+                <button
+                  id="sort-asc-btn"
+                  class="sort-btn"
+                  type="button"
+                  data-sort="asc"
+                  aria-pressed="false"
+                  title="Reverse row order"
+                >
+                  ASC
+                </button>
+              </div>
+              <button id="copy-btn" class="btn-primary btn-copy-bar" type="button" disabled>
+                <svg
+                  id="copy-icon"
+                  class="btn-icon"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <rect x="6.5" y="6.5" width="9" height="10" rx="1.5" />
+                  <path d="M4.5 13.5V4.5a1.5 1.5 0 0 1 1.5-1.5h7" />
+                </svg>
+                <svg
+                  id="check-icon"
+                  class="btn-icon"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                  hidden
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" />
+                </svg>
+                <span id="copy-label">Copy TSV</span>
+              </button>
+            </div>
+            <p id="copy-fallback-msg" class="fallback-msg" role="status" hidden></p>
+          </div>
+
+          <textarea
+            id="output-tsv"
+            class="code-textarea output-area"
+            placeholder="Formatted tab-separated output will appear here..."
+            spellcheck="false"
+          ></textarea>
+
+          <div id="table-preview-wrap" class="table-preview-wrap" hidden>
+            <table id="result-table" class="result-table" aria-label="Google Sheets Paste Result preview">
+              <thead>
+                <tr id="result-table-head"></tr>
+              </thead>
+              <tbody id="result-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

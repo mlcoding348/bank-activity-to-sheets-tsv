@@ -1,0 +1,6 @@
+{
+  "name": "Bank Activity to Sheets TSV",
+  "description": "Chrome Side Panel extension that auto-detects TD, RBC, Wealthsimple, and Wise transaction text, normalizes dates to M/D/YYYY, sorts oldest to newest, and outputs Google Sheets-ready TSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
